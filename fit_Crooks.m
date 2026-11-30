@@ -13,7 +13,7 @@ function [DG,DGci,Wsu_kcal,Wu_kcal,Wsr_kcal,Wr_kcal] = fit_Crooks(TRIP,TZIP,par,
 % 20250529: Changed from standard deviation to 95% confidence interval
 % 20250724: Modified to handle a single data set only
 
-  conversion = 0.1439326;  % Energy units kcal/kmol  
+  conversion = 0.1439326;  % Energy units kcal/mol  
 
   if nargin < 4
     plotting = 0;
@@ -66,7 +66,7 @@ function [DG,DGci,Wsu_kcal,Wu_kcal,Wsr_kcal,Wr_kcal] = fit_Crooks(TRIP,TZIP,par,
     h(1).Color = 'k';
     % h(1).Color = colors(1,:);
     xlabel('Work (kcal/mol)');ylabel('Probalility density'); 
-    legend('Refold','','Unfold','Fitted normal distributions')
+    % legend('Refold','','Unfold','Fitted normal distributions')
   end
 end
 
