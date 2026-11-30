@@ -15,7 +15,7 @@ function F = wlc(x,P,T,L0,simple)
 %
 % See also: wlc_inverse
 
-% Are Mjaavatten, Septemer 2011
+% Are Mjaavatten, Septemer 2021
 
 if nargin < 5
   simple = 1;
