@@ -15,8 +15,10 @@ function r = valid_trace_part(f,sgn,par)
   else
     highf = find(f>par.overstretch,1,'last');
     if ~isempty(highf)
-      f(1:highf) = [];
-      r = 1:length(f);
+      r = highf+1:length(f);
+      f = f(r);
+      % f(1:highf) = [];
+      % r = 1:length(f);      
     end
   end
   nf = length(f);
@@ -42,7 +44,7 @@ function r = valid_trace_part(f,sgn,par)
   % end
   remove = [];
   for pkno = 1:length(loc)
-    if loc(pkno)>=floor(nbins*0.95)
+    if loc(pkno)>=floor(nbins*0.9)
       flatpoints = find(bin>=loc(pkno)-w(pkno));
     else
       flatpoints = find(bin<=loc(pkno)+w(pkno));
