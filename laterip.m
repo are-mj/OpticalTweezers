@@ -15,12 +15,15 @@ function p = laterip(data,fullrange,par)
   d = round(toppos/3);        % points inspected in relaxing trace  
   laterows = toprow+1:min(toprow+d,rng(end));
   topforce = f(toprow);
+  if length(laterows)<7   % is this too strict?
+    return  
+  end
 
 % ****  Local indexing in laterows *****
   ff = f(laterows);
   tt = t(laterows);
   xx = x(laterows);
-  TT = data(laterows,1);
+  TT = data(laterows,4);   % Corrected column from 1 to 4 20261030!
   oklaterows = valid_trace_part(ff,1,par);
   if isempty(oklaterows)
     return;
@@ -32,13 +35,16 @@ function p = laterip(data,fullrange,par)
   okTT = TT(oklaterows);
   slope = -movingslope(okff,round(max(d/50,2)));
   sslope = sort(slope,'descend');
-  min_peak = max(sslope(5),par.minpeak_slope);
+  slopeno = min(length(sslope),5);
+  min_peak = max(sslope(slopeno),par.minpeak_slope);
   % Unfolding events give peaks in -slope:
   warning('off','signal:findpeaks:largeMinPeakHeight');
   % rip_index is the index of a point very near the steepest slope 
   % during rip no i.
-  [peaks,rip_index] = findpeaks(slope,"MinPeakHeight",min_peak, ...
-    "MinPeakDistance",par.supportlength);  
+  % [peaks,rip_index] = findpeaks(slope,"MinPeakHeight",min_peak, ...
+  %   "MinPeakDistance",par.supportlength);  
+    [peaks,rip_index] = findpeaks(slope,"MinPeakHeight",min_peak, ...
+    "MinPeakDistance",3);  
   warning('on','signal:findpeaks:largeMinPeakHeight');
   if isempty(rip_index)  % No unfoldings found
     return
