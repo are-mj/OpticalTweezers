@@ -81,7 +81,8 @@ function [pfx_b,pfx_a,fdot,fstep,weight,noise,fitr] ...
     noisefactor = (sgn>0)*par.noisefactor(1) + (sgn<0)*par.noisefactor(2);
     ok = sgn*fstep(i) >= max(par.min_fstep,noisefactor*noise(i)) & ...
       pft_b(i,1).*pft_a(i,1)>0;
-    % Handle large step changes in x
+    % Large step changes in x within the fitting range will confuse
+    % fitting:
     ok = ok & max(abs(diff(x(fitr(i,1):fitr(i,2)-1))))<15;  
     % big changes in slope before and after a rip often yields too high fstep
     % Create a weight to counteract this:
