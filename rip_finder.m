@@ -1,7 +1,7 @@
 function s = rip_finder(data,range,par)
 % Identifies the most likely single  rip/zip in an optical tweezers 
 % pulling or relaxing trace. Returns the the input struct with 
-% additinal fields specifying details for the event
+% additional fields specifying details for the event
 % Inputs;:
 %   data: [t,f,x,T] array of all time series.  (T is oprional)
 %   range: two element array of start and end row in data
@@ -44,16 +44,14 @@ function s = rip_finder(data,range,par)
   % end
   sgn = sign(f(end)-f(1));  % +1 for pull, -1 for relax
 
-  % rng = valid_trace_part(f,sgn,par)+range(1)-1;  % Absolute range
   rng = range(1):range(end);
   if isempty(rng)
     return  % More than two flat parts. Probably nonsense data
   end
-  range = [rng(1),rng(end)];
   t = data(rng,1);
   f = data(rng,2);
   x = data(rng,3);
-  T_OK = size(data,2) == 4;   
+  T_OK = size(data,2) > 3;   
   if T_OK
     T = data(rng,4);
   end  
@@ -82,7 +80,7 @@ function s = rip_finder(data,range,par)
     return
   end  
   topforce = (sgn>0)*f(end) + (sgn<0)*f(1);  % Start of pull or end of relax trace
-  range = [rng(1),rng(end)];
+  % range = [rng(1),rng(end)];  % Redundant
   [~,~,fdot,fstep,weight] = rip_finder_fit(data,range,rip_index,par);
   valid = sgn*fstep.*weight > mean_noise*par.noisefactor((3-sgn)/2);
   if sgn<0
