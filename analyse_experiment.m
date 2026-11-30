@@ -12,7 +12,7 @@ function [Trip,Tzip,data,peakpos,valleypos] ...
 % Output:
 %   Trip, Tzip: Matlab results tables with one row per rip or zip.  
 %     Columns for Rip(or zip) Force, tTme, Deltax and more
-%   data: n by 4 array of time series data: data = [t,f,x,T]
+%   data: n by 5 array of time series data: data = [t,f,x,T,status]
 %     One row per line in experiment file
 %   peakpos, vallepos: row no for force peaks and valleys
 %   
@@ -52,7 +52,7 @@ function [Trip,Tzip,data,peakpos,valleypos] ...
       load RipAnalysis_settings appsettings
       folder = appsettings.Datafolder;
     end
-    filename = fullfile(folder,file);
+    filename = fullfile(string(folder),file);
     if ~isfile(filename)
       error("File %s not found",file);
     end
@@ -117,20 +117,15 @@ function [Trip,Tzip,data,peakpos,valleypos] ...
     if sum(peakpos>valleypos(cycleno) & peakpos<valleypos(cycleno+1)) ~= 1
       continue  % keep only cycles with exactly one peak
     end
-    [~,pkpos] = max(x(rng));
-    if pkpos < par.minpointspertrace || ...
-        numel(rng)-pkpos < par.minpointspertrace
-      continue  % skip very brief traces
-    end
 
-    % Check for rips in pulling trace (late rips).  All rips are sorted on
-    % fstep and the top par.maxrips rips are retained. If par.laterips == 0
-    % any late rip is skipped and not counted.
-    pullrange = rng([1,pkpos]);
+    pullrange = [valleypos(cycleno),peakpos(cycleno+peakfirst)];
     p = rip_finder(data,pullrange,par);  % Rips in pulling trace
     % Check for late rips. 
     fullrange = [rng(1),rng(end)];
     p_late = laterip(data,fullrange,par);  % Late rips
+    if ~isempty(p_late.rip_index) & abs(p_late.force-f(rng(p_late.rip_index+(-2:2)))) > 2
+      p_late = empty_trace;  % remove unrealistic late rips
+    end
 	% Sort on force shift:
     p1 = [p;p_late];
 
@@ -164,7 +159,8 @@ function [Trip,Tzip,data,peakpos,valleypos] ...
     end  
 
     % Relaxation trace struct
-    relrange = [rng(pkpos+1),valleypos(cycleno+1)];
+    % relrange = [rng(pkpos+1),valleypos(cycleno+1)];
+    relrange = [peakpos(cycleno +peakfirst),valleypos(cycleno+1)];
     r = rip_finder(data,relrange,par);
     [fstep,ix] = sort(-[r.fstep],'descend');
     maxzips = min(par.maxrips,length(fstep));
@@ -182,7 +178,7 @@ function [Trip,Tzip,data,peakpos,valleypos] ...
     end 
   end       
 
-  % Handle pulling trace after last full cycle
+  % Handle full pulling trace after last full cycle
   if peaklast
     pullrange = [valleypos(end),peakpos(end)];
     p = rip_finder(data,pullrange,par);
