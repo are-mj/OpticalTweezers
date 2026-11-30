@@ -107,29 +107,29 @@ function data = read_experiment_file(file,Tlist,detrend_x)
     % Read bath temperature from COM file.
     [Tbath,instrument] = T_from_COM(filename); % Temperature outside cell
     T = ones(size(t))*Tbath;
-  catch
-    return
-  end
-  if isempty(Tlist)  % Try reading from params.m
-    if exist("params.m","file")
-      par = params;
-      if isfield(par,'Tlist') && isfield(par,"Instrumentname")
-        instrumentno = find(strcmp(instrument,par.Instrumentname));
-        if isempty(instrumentno)
-          error('Unknown instrument: %s. Cannot determine temperature',instrument);
-        else
-          Tlist = par.Tlist{instrumentno};
+    if isempty(Tlist)  % Try reading from params.m
+      if exist("params.m","file")
+        par = params;
+        if isfield(par,'Tlist') && isfield(par,"Instrumentname")
+          instrumentno = find(strcmp(instrument,par.Instrumentname));
+          if isempty(instrumentno)
+            error('Unknown instrument: %s. Cannot determine temperature',instrument);
+          else
+            Tlist = par.Tlist{instrumentno};
+          end
         end
+      else
+        error('Parameter function params.m not found')
       end
-    else
-      error('Parameter function params.m not found')
     end
+  catch
+    T = NaN(size(t));
   end
 
   if isscalar(Tlist)  % This option also handles Tlist == NaN						   
     T = Tlist*ones(size(t)); % Fixed T specified
   end
- 
+
   if ~isnan(T)
     % Read heater setting from digits 2 and 3 in the status column 
     heater_setting = floor(rem(status,1000)/10);  % Number from digits 2 and 3
@@ -139,5 +139,5 @@ function data = read_experiment_file(file,Tlist,detrend_x)
       T(ix) = T(ix) + Tlist(2,ii);				   
     end
   end
-  data = [data,T];
+  data = [data,T,status];
 end
