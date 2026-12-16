@@ -79,7 +79,7 @@ function s = rip_finder(data,range,par)
   if isempty(rip_index)  % No unfoldings found
     return
   end  
-  topforce = (sgn>0)*f(end) + (sgn<0)*f(1);  % Start of pull or end of relax trace
+  topforce = (sgn>0)*f(end) + (sgn<0)*f(1);  % End of pull or start of relax trace
   % range = [rng(1),rng(end)];  % Redundant
   [~,~,fdot,fstep,weight] = rip_finder_fit(data,range,rip_index,par);
   valid = sgn*fstep.*weight > mean_noise*par.noisefactor((3-sgn)/2);
