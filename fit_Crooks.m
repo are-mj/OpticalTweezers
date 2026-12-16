@@ -1,4 +1,4 @@
-function [DG,DGci,Wsu_kcal,Wu_kcal,Wsr_kcal,Wr_kcal] = fit_Crooks(TRIP,TZIP,par,plotting)
+function [DG,DGci,Wsu,Wu,Wsr,Wr] = fit_Crooks(TRIP,TZIP,par,plotting)
 % Calculate DG from unfolding and refolding parameters dx and log10k0 
 % DG equals the work at the point where unfolding and refolding work are
 % equal, according to the Crooks fluctuation theorem
@@ -12,6 +12,8 @@ function [DG,DGci,Wsu_kcal,Wu_kcal,Wsr_kcal,Wr_kcal] = fit_Crooks(TRIP,TZIP,par,
 % 20240209: Specified analytical search range in match.
 % 20250529: Changed from standard deviation to 95% confidence interval
 % 20250724: Modified to handle a single data set only
+% 20261216: Output energy units changed from kcal/mol to to zJ per molecule
+%           Plots still show kcal/mol
 
   conversion = 0.1439326;  % Energy units kcal/mol  
 
@@ -32,39 +34,35 @@ function [DG,DGci,Wsu_kcal,Wu_kcal,Wsr_kcal,Wr_kcal] = fit_Crooks(TRIP,TZIP,par,
   deltax_refold(bad) = []; 
   Wsr = stretchwork(f_refold,deltax_refold,P,T,L0); % Should we subtract Wsr here?
   Wr = f_refold.*deltax_refold - Wsr;
-  % Convert to kcal/mol to get the correct pdr plot
-  Wr_kcal = Wr*conversion;  % Convert energy units
-  Wsr_kcal = Wsr*conversion;
-  pdr = fitdist(Wr_kcal,'normal');   % Normal distribution
+  pdr = fitdist(Wr,'normal');
 
   % Unfold:
   f_unfold = TRIP.Force;
   deltax_unfold = TRIP.Deltax;
 
-  if plotting
-    h = plot(pdr);
-    h(1).Color = 'k';
-    hold on;
-    % colors = [0 0 1;0.5 0.2 0.5;0.3 0.6 0.6;.5*[1 1 1]];
-    % h(1).Color = colors(1,:);
-  end
-
   fu = f_unfold;
   dxu = deltax_unfold;
   Wsu = stretchwork(fu,dxu,P,T,L0);
   Wu = fu.*dxu-Wsu;        % Net work
-  Wu_kcal = Wu*conversion;
-  Wsu_kcal = Wsu*conversion;
-  pdu = fitdist(Wu_kcal,'normal');
+  pdu = fitdist(Wu,'normal');
   DG = match(pdr,pdu);  % kcal/mol
   if nargout > 1
     % Perform this time-consuming calculation only if needed:
     DGci = Crooks_ci(pdu,pdr);
   end
   if plotting
-    h = plot(pdu);
+    % Convert to kcal/mol to get the correct pdr plot
+    Wr_kcal = Wr*conversion;  % Convert energy units
+    pdr_kcal = fitdist(Wr_kcal,'normal');   % Normal distribution
+    Wu_kcal = Wu*conversion;
+    Wsu_kcal = Wsu*conversion;
+    pdu_kcal = fitdist(Wu_kcal,'normal');    
+    figure;
+    h = plot(pdr_kcal);
     h(1).Color = 'k';
-    % h(1).Color = colors(1,:);
+    hold on;
+    h = plot(pdu_kcal);
+    h(1).Color = 'k';
     xlabel('Work (kcal/mol)');ylabel('Probalility density'); 
     % legend('Refold','','Unfold','Fitted normal distributions')
   end
@@ -73,7 +71,7 @@ end
 function pd = pdfun(pdobj,x)
   mu = pdobj.mu;
   sigma = pdobj.sigma;
-  pd = exp(-0.5*((x-mu)/sigma).^2)/sigma/sqrt(2*pi);;
+  pd = exp(-0.5*((x-mu)/sigma).^2)/sigma/sqrt(2*pi);
 end
 
 function DG = match(pd1,pd2)
