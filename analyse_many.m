@@ -1,12 +1,11 @@
 function [TRIP,TZIP] = analyse_many(files,plotting,par)
 % Anslyse list of files and concatenate results tables in TRIP and TZIP
 % Input:
-%   files: list of file names.  
+%   files: string array of file names.  
 %          Either:  Full path and file name, starting with 'C:\'
 %          or:      Short name, such that fullfile(datafolder,file) gives
 %                   complete path and file
-%   plotting:  1 - plot results
-%              2 - plot temperature
+%   plotting:  1 - plot time series of force, with rips and zips
 %              0 or absent:  Do not plot
 % SEE ALSO:: collect_tables.m
 
@@ -20,11 +19,7 @@ TRIP = [];
 TZIP = [];
 for i = 1:numel(files)
   % try
-  [Trip,Tzip,pull,relax,data] = analyse_experiment(files(i),plotting,par);
-    if plotting == 2 && size(data,2)> 3
-      figure; plot(t,data(:,4))
-      title(files(i));
-    end
+  [Trip,Tzip,data] = analyse_experiment(files(i),plotting,par);
   % catch ME
   %   rethrow(ME)
   %   continue  % Skip files that give error
